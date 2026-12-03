@@ -57,7 +57,7 @@ export const heroStats: HeroStat[] = [
   { value: 2017, label: "Established", prefix: "EST. ", raw: true },
   { value: 5, label: "International Equipment Brands", suffix: "+" },
   { value: 6, label: "Training & Recovery Zones", suffix: "" },
-  { value: 55, label: "Per Day (Annual Plan)", prefix: "₹", suffix: "*" },
+  { value: 500, label: "Per Day", prefix: "₹" },
 ];
 
 export const pillars = [
@@ -88,9 +88,9 @@ export const facilities = [
     title: "Strength Floor",
     tag: "Train",
     body: "State-of-the-art free weights and machines for serious, progressive strength work.",
-    img: "/images/gallery/gym-01.webp",
-    pos: "object-[30%_center]",
-    alt: "Dumbbell rack and strength training floor at Infinity Fitness Club",
+    img: "/images/gallery/gym-02.webp",
+    pos: "object-center",
+    alt: "Free weights and dumbbell racks on the strength floor at Infinity Fitness Club",
   },
   {
     title: "Cardio Zone",
@@ -250,7 +250,9 @@ export const marqueeWords = [
 
 /**
  * Instagram reels for the "Watch" animated cards (owner-supplied, 2026-12-03).
- * Cards embed Instagram's own player, which autoplays MUTED (no music on site).
+ * Videos are self-hosted in /videos/reels/{code}.mp4 and play MUTED (no music
+ * on site) — Instagram's embed serves mobile browsers a link card instead of a
+ * player, so it can't be relied on. Post links still point at Instagram.
  */
 export const reelUrls: string[] = [
   "https://www.instagram.com/p/DgSVaPGTbj_/",
@@ -258,7 +260,6 @@ export const reelUrls: string[] = [
   "https://www.instagram.com/p/DcA20mQTYD2/",
   "https://www.instagram.com/p/DaXmxemsEuO/",
   "https://www.instagram.com/p/DZCPvDRTgsn/",
-  "https://www.instagram.com/p/DYuvp-2zOEo/",
   "https://www.instagram.com/p/DYqw3y1zVkZ/",
 ];
 

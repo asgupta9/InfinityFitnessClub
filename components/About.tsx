@@ -7,11 +7,12 @@ import { IconInfinity, IconQuote } from "./Icons";
  * posts DS22y-3k5hI, DRpHbuOk3-2, C5tTVTNvlco, DSH5JRiE3fd).
  */
 const collage = [
-  { src: "/images/faisal/faisal-01.webp", alt: "Faisal Kha — Infinity Fitness Club founder", span: "row-span-2", ratio: "aspect-[3/4]" },
-  { src: "/images/faisal/faisal-02.webp", alt: "Faisal Kha training at the club", span: "", ratio: "aspect-square" },
-  { src: "/images/faisal/faisal-03.webp", alt: "Faisal Kha with a fellow athlete", span: "", ratio: "aspect-square" },
-  { src: "/images/faisal/faisal-04.webp", alt: "Faisal Kha — physique athlete", span: "", ratio: "aspect-square" },
-  { src: "/images/founder.webp", alt: "Faisal at Infinity Fitness Club", span: "", ratio: "aspect-square" },
+  { src: "/images/faisal/faisal-02.webp", alt: "Faisal Kha training at the club" },
+  { src: "/images/faisal/faisal-03.webp", alt: "Faisal Kha with a fellow athlete" },
+  { src: "/images/faisal/faisal-04.webp", alt: "Faisal Kha — physique athlete" },
+  { src: "/images/faisal/faisal-05.webp", alt: "Faisal Kha resting between sets at the club" },
+  { src: "/images/faisal/faisal-06.webp", alt: "Faisal Kha on the training floor" },
+  { src: "/images/founder.webp", alt: "Faisal at Infinity Fitness Club" },
 ];
 
 export default function About() {
@@ -24,13 +25,13 @@ export default function About() {
             {collage.map((c, i) => (
               <div
                 key={c.src}
-                className={`group relative overflow-hidden rounded-sm border border-[var(--color-line)] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-[rgba(231,188,129,0.5)] hover:shadow-[0_24px_60px_-18px_rgba(231,188,129,0.35)] ${c.span} ${i === 0 ? "mt-6" : ""} ${i === 3 ? "-mt-6" : ""}`}
+                className={`group relative overflow-hidden rounded-sm border border-[var(--color-line)] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-[rgba(231,188,129,0.5)] hover:shadow-[0_24px_60px_-18px_rgba(231,188,129,0.35)] ${i % 2 === 1 ? "sm:-mt-6" : ""}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={c.src}
                   alt={c.alt}
-                  className={`w-full object-cover object-top ${c.ratio} transition-transform duration-[1.3s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]`}
+                  className={`aspect-square w-full object-cover object-top transition-transform duration-[1.3s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]`}
                   loading="lazy"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[rgba(10,9,8,0.5)] via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
@@ -38,7 +39,7 @@ export default function About() {
               </div>
             ))}
             {/* gold accent tile */}
-            <div className="flex flex-col items-center justify-center rounded-sm border border-[rgba(231,188,129,0.35)] bg-[linear-gradient(150deg,rgba(231,188,129,0.14),rgba(231,188,129,0.02))] p-5 text-center">
+            <div className="col-span-2 flex flex-row items-center justify-center gap-5 rounded-sm border border-[rgba(231,188,129,0.35)] tile-gold-gradient px-6 py-6 text-center">
               <IconInfinity className="h-3 w-10 text-[var(--color-gold)]" />
               <p className="mt-3 font-[family-name:var(--font-display)] text-[1.35rem] italic leading-snug text-[var(--color-gold)]">
                 Built by the standard he trains by.

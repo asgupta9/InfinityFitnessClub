@@ -1,5 +1,5 @@
 import { nav, site, waLink } from "@/lib/site";
-import { IconFacebook, IconInfinity, IconInstagram, IconMail, IconPhone, IconWhatsApp } from "./Icons";
+import { IconFacebook, IconInstagram, IconMail, IconPhone, IconWhatsApp } from "./Icons";
 
 export default function Footer() {
   return (
@@ -20,7 +20,6 @@ export default function Footer() {
                 </p>
               </div>
             </div>
-            <IconInfinity className="mt-7 h-3 w-12 text-[rgba(231,188,129,0.4)]" />
             <p className="mt-5 max-w-[42ch] text-sm font-light leading-relaxed text-[var(--color-mute)]">
               Strong Body. Strong Mind. A serious training club built on premium
               equipment, expert coaching, and a culture where effort is respected.
@@ -67,7 +66,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 text-sm font-light text-[var(--color-bone-dim)] transition-colors hover:text-[var(--color-gold)]"
                 >
-                  <IconWhatsApp className="h-4 w-4 text-[var(--color-wa)]" />
+                  <IconWhatsApp className="h-4 w-4 text-[var(--color-gold)]" />
                   {site.phone} (WhatsApp)
                 </a>
               </li>

@@ -1,26 +1,67 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import Reveal from "./Reveal";
 import { reelEmbed, reelUrls, site } from "@/lib/site";
 import { IconInstagram, IconWhatsApp } from "./Icons";
 
+const AUTO_ADVANCE_MS = 7000;
+const RESUME_GRACE_MS = 3000;
+const IDLE_TIMEOUT_MS = 10000;
+
 /**
- * "Watch" — Instagram reels as animated cards.
- * Instagram's embed player autoplays MUTED (no music on the site by design);
- * cards load lazily (after first scroll into view) to protect page performance.
+ * "Watch" — Instagram reels as a vibrant coverflow carousel.
+ *
+ * Behaviour:
+ * - The active reel sits front-and-centre with its live player (muted — the
+ *   site never plays music); peek reels fan behind as tilted poster cards.
+ * - Reels are self-hosted muted <video> elements (the club's own footage).
+ *   Instagram's embed cannot inline-play on mobile — it serves a link card
+ *   instead of a player — so the embed was replaced with local mp4s. This
+ *   also keeps the hard rule trivially: no IG chrome, no mute chips, ever.
+ * - Exactly one player is mounted at a time: switching slides unmounts the old
+ *   video, so the previous reel stops the moment a new one is shown.
+ * - The carousel keeps rotating on its own while nobody is engaging with it.
+ *   It pauses while the stage is hovered/touched or the player is tapped,
+ *   and resumes automatically after a grace beat.
  */
 export default function Reels() {
-  const [active, setActive] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const reels = reelUrls.map(reelEmbed).filter((r): r is NonNullable<typeof r> => r !== null);
+  const n = reels.length;
 
+  const [idx, setIdx] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [engaged, setEngaged] = useState(false);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  /**
+   * User is interacting (hover, tap, or player focus) — hold the slide.
+   * Engagement self-expires after IDLE_TIMEOUT: touch devices fire mouseenter
+   * without a matching mouseleave, and the reel must keep moving when idle.
+   */
+  const engage = useCallback(() => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    setEngaged(true);
+    resumeTimer.current = setTimeout(() => setEngaged(false), IDLE_TIMEOUT_MS);
+  }, []);
+
+  /** User stopped pointing — resume rotation after a short grace beat. */
+  const disengage = useCallback(() => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => setEngaged(false), RESUME_GRACE_MS);
+  }, []);
+
+  // mount players once the section nears the viewport
   useEffect(() => {
-    const el = ref.current;
+    const el = stageRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          setActive(true);
+          setInView(true);
           io.disconnect();
         }
       },
@@ -30,11 +71,36 @@ export default function Reels() {
     return () => io.disconnect();
   }, []);
 
-  const reels = reelUrls.map(reelEmbed).filter((r): r is NonNullable<typeof r> => r !== null);
+  // keep the reel moving whenever it's idle
+  useEffect(() => {
+    if (!inView || engaged || reduced || n < 2) return;
+    const t = setInterval(() => setIdx((i) => (i + 1) % n), AUTO_ADVANCE_MS);
+    return () => clearInterval(t);
+  }, [inView, engaged, reduced, n]);
+
+  useEffect(() => () => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+  }, []);
+
+  const go = useCallback(
+    (next: number) => {
+      setIdx(((next % n) + n) % n);
+    },
+    [n]
+  );
+
+  // shortest circular offset so the coverflow loops seamlessly
+  const offsetOf = (i: number) => {
+    let o = i - idx;
+    const half = Math.floor(n / 2);
+    if (o > half) o -= n;
+    if (o < -half) o += n;
+    return o;
+  };
 
   return (
     <section id="watch" className="relative overflow-hidden border-y border-[var(--color-line-soft)] bg-[var(--color-ink-2)]">
-      <div className="pointer-events-none absolute -right-40 top-0 h-[500px] w-[500px] rounded-full bg-[radial-gradient(closest-side,rgba(231,188,129,0.08),transparent)]" />
+      <div className="pointer-events-none absolute -right-40 top-0 h-[500px] w-[500px] rounded-full glow-gold" />
 
       <div className="relative mx-auto max-w-[1280px] px-6 py-[clamp(80px,9vw,128px)] md:px-10">
         <div className="flex flex-wrap items-end justify-between gap-8">
@@ -52,12 +118,7 @@ export default function Reels() {
           </Reveal>
 
           <Reveal delay={0.12}>
-            <a
-              href={site.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-ghost"
-            >
+            <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
               <IconInstagram className="h-[18px] w-[18px]" />
               Follow @infinityfitnessclubindia
               <span className="arr">→</span>
@@ -65,82 +126,170 @@ export default function Reels() {
           </Reveal>
         </div>
 
-        <div ref={ref} className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {reels.length > 0
-            ? reels.map((r, i) => (
-                <Reveal key={r.code} delay={(i % 3) * 0.12} className="group">
-                  <a
-                    href={r.post}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="card block overflow-hidden rounded-sm transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5"
+        {n > 0 ? (
+          <div
+            ref={stageRef}
+            className="coverflow-stage relative mt-14 select-none"
+            onMouseEnter={engage}
+            onMouseLeave={disengage}
+            onTouchStart={engage}
+          >
+            {/* stage glow behind the active card */}
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[460px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full glow-gold-bright opacity-60 blur-2xl" />
+
+            {reels.map((r, i) => {
+              const o = offsetOf(i);
+              const isActive = o === 0;
+              const visible = Math.abs(o) <= 2;
+              return (
+                // shell carries the stacking order — its transform would scope a
+                // z-index on the inner card to this shell only (cards must stack
+                // against each other at this level instead)
+                <div
+                  key={r.code}
+                  className="absolute left-1/2 top-0 h-full w-[min(310px,74vw)] -translate-x-1/2"
+                  style={{ zIndex: 20 - Math.abs(o) }}
+                >
+                  <motion.div
+                    initial={false}
+                    animate={{
+                      x: `${o * 64}%`,
+                      scale: isActive ? 1 : 0.84,
+                      rotateY: o * -26,
+                      opacity: !visible ? 0 : isActive ? 1 : 0.5,
+                    }}
+                    transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 130, damping: 22 }}
+                    style={{ transformPerspective: 1400 }}
+                    className={`absolute top-0 w-full overflow-hidden rounded-sm border ${
+                      isActive
+                        ? "border-[rgba(231,188,129,0.55)] shadow-[0_36px_90px_-24px_rgba(231,188,129,0.45)]"
+                        : "border-[var(--color-line)]"
+                    } ${visible ? "pointer-events-auto" : "pointer-events-none"}`}
                   >
+                    {/* side cards: click to bring to front (active card lets
+                        clicks reach the Instagram player directly) */}
+                    {!isActive && (
+                      <button
+                        type="button"
+                        aria-label={`Show reel ${i + 1} of ${n}`}
+                        onClick={() => go(i)}
+                        className="absolute inset-0 z-10 cursor-pointer"
+                      />
+                    )}
+
                     <div className="relative aspect-[9/16] overflow-hidden bg-[var(--color-ink-3)]">
-                      {active && (
-                        <iframe
-                          src={`${r.embed}?hidecaption=true`}
-                          title={`Infinity Fitness Club video ${i + 1}`}
-                          /* zoom-crop: scales past Instagram's white header/footer
-                             chrome so only the video fills the card */
-                          className="absolute left-1/2 top-1/2 h-[128%] w-[128%] -translate-x-1/2 -translate-y-1/2 border-0"
-                          loading="lazy"
-                          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                          sandbox="allow-scripts allow-same-origin allow-presentation"
-                          scrolling="no"
-                        />
-                      )}
-                      <div className="pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-[rgba(231,188,129,0.22)] transition-all duration-500 group-hover:ring-[rgba(231,188,129,0.55)]" />
-                    </div>
-                    <div className="flex items-center justify-between p-5">
-                      <span className="font-[family-name:var(--font-mono)] text-[0.62rem] uppercase tracking-[0.28em] text-[var(--color-mute)]">
-                        Watch on Instagram
-                      </span>
-                      <IconInstagram className="h-4 w-4 text-[var(--color-gold)]" />
-                    </div>
-                  </a>
-                </Reveal>
-              ))
-            : /* poster fallback until reel URLs are supplied */
-              [0, 1, 2].map((i) => (
-                <Reveal key={i} delay={i * 0.12} className="group">
-                  <a
-                    href={site.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="card block overflow-hidden rounded-sm transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5"
-                  >
-                    <div className={`relative aspect-[9/14] overflow-hidden ${i === 1 ? "lg:mt-10" : ""}`}>
+                      {/* poster: always present — the card face and the
+                          player's loading backdrop */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={["/images/gallery/gym-03-thumb.webp", "/images/gallery/gym-08-thumb.webp", "/images/gallery/gym-11-thumb.webp"][i]}
-                        alt="Infinity Fitness Club reel preview"
-                        className="h-full w-full object-cover opacity-75 transition-all duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07] group-hover:opacity-95"
+                        src={`/images/reels/${r.code}.webp`}
+                        alt={`Infinity Fitness Club reel ${i + 1}`}
+                        className="absolute inset-0 h-full w-full object-cover"
                         loading="lazy"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[rgba(10,9,8,0.85)] via-transparent to-[rgba(10,9,8,0.2)]" />
-                      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[rgba(231,188,129,0.65)] bg-[rgba(10,9,8,0.4)] text-[var(--color-gold)] backdrop-blur-sm transition-all duration-500 group-hover:scale-110 group-hover:bg-[rgba(231,188,129,0.22)]">
-                        <IconInstagram className="h-6 w-6" />
-                      </span>
-                      <div className="pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-[rgba(231,188,129,0.22)] transition-all duration-500 group-hover:ring-[rgba(231,188,129,0.55)]" />
+                      {/* exactly one live player: the active card only.
+                          Self-hosted muted video — plays inline on mobile,
+                          never any IG chrome or mute controls (site rule).
+                          Keyboard-reachable play/pause button satisfies
+                          WCAG 2.2.2 (pause mechanism for auto-playing media) */}
+                      {isActive && inView && (
+                        <>
+                          <video
+                            key={r.code}
+                            src={`/videos/reels/${r.code}.mp4`}
+                            className="reel-frame"
+                            poster={`/images/reels/${r.code}.webp`}
+                            autoPlay={!reduced}
+                            muted
+                            loop
+                            playsInline
+                            preload="auto"
+                            aria-label={`Infinity Fitness Club reel ${i + 1}`}
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Pause or play reel ${i + 1}`}
+                            onFocus={engage}
+                            onClick={(e) => {
+                              const v = e.currentTarget.parentElement?.querySelector("video");
+                              if (!v) return;
+                              engage();
+                              if (v.paused) void v.play();
+                              else v.pause();
+                            }}
+                            className="absolute inset-0 z-[3] cursor-pointer bg-transparent"
+                          />
+                        </>
+                      )}
+                      {!isActive && (
+                        <div className="absolute inset-0 bg-[rgba(10,9,8,0.35)] transition-colors duration-500 hover:bg-transparent" />
+                      )}
                     </div>
-                    <div className="flex items-center justify-between p-5">
-                      <span className="font-[family-name:var(--font-mono)] text-[0.62rem] uppercase tracking-[0.28em] text-[var(--color-mute)]">
-                        Watch on Instagram
+
+                    <a
+                      href={r.post}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="relative z-10 flex items-center justify-between px-5 py-4 transition-colors duration-300 hover:bg-[rgba(231,188,129,0.07)]"
+                    >
+                      <span className="font-[family-name:var(--font-mono)] text-[0.58rem] uppercase tracking-[0.28em] text-[var(--color-mute)]">
+                        {String(i + 1).padStart(2, "0")} · Watch on Instagram
                       </span>
                       <IconInstagram className="h-4 w-4 text-[var(--color-gold)]" />
-                    </div>
-                  </a>
-                </Reveal>
-              ))}
-        </div>
+                    </a>
+                  </motion.div>
+                </div>
+              );
+            })}
 
-        <Reveal delay={0.2} className="mt-12 text-center">
-          <a
-            href={waLinkFallback()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-          >
+            {/* arrows */}
+            <button
+              type="button"
+              aria-label="Previous reel"
+              onClick={() => go(idx - 1)}
+              className="absolute left-0 top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-line)] text-[var(--color-bone)] transition-all duration-400 hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] sm:left-4"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              aria-label="Next reel"
+              onClick={() => go(idx + 1)}
+              className="absolute right-0 top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-line)] text-[var(--color-bone)] transition-all duration-400 hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] sm:right-4"
+            >
+              →
+            </button>
+
+            {/* counter + auto-advance progress */}
+            <div className="absolute inset-x-0 bottom-0 z-30 mx-auto flex w-[min(310px,74vw)] flex-col items-center gap-3">
+              <div className="flex w-full items-center gap-4">
+                <span className="font-[family-name:var(--font-mono)] text-[0.62rem] tracking-[0.28em] text-[var(--color-gold)]">
+                  {String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+                </span>
+                <div className="h-px flex-1 overflow-hidden bg-[var(--color-line)]">
+                  <motion.div
+                    key={`${idx}-${engaged}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: engaged || reduced ? 0 : AUTO_ADVANCE_MS / 1000, ease: "linear" }}
+                    className="h-full origin-left bg-[var(--color-gold)]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* fallback if no reel URLs are configured */
+          <div ref={stageRef} className="mt-14 text-center">
+            <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+              <IconInstagram className="h-[18px] w-[18px]" />
+              Watch on Instagram
+            </a>
+          </div>
+        )}
+
+        <Reveal delay={0.2} className="mt-14 text-center">
+          <a href={visitWaLink()} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
             <IconWhatsApp className="h-[18px] w-[18px]" />
             See it in person — book a visit
           </a>
@@ -150,7 +299,7 @@ export default function Reels() {
   );
 }
 
-function waLinkFallback() {
+function visitWaLink() {
   return `${site.whatsapp}?text=${encodeURIComponent(
     "Hi Infinity Fitness Club! I saw your website and would love to book a visit."
   )}`;

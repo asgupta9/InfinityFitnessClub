@@ -330,3 +330,73 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ————— gradient utilities (Tailwind silently drops bg-[gradient()] arbitrary
+   values with var()/rgba() args — these classes are the reliable path) ————— */
+
+.fab-gold {
+  background: linear-gradient(135deg, var(--color-gold-bright), var(--color-gold) 55%, var(--color-gold-deep));
+  color: var(--color-ink);
+  box-shadow: 0 16px 44px -10px rgba(231, 188, 129, 0.6);
+}
+
+.fab-gold:hover { box-shadow: 0 22px 56px -10px rgba(231, 188, 129, 0.8); }
+
+.tile-gold-gradient {
+  background: linear-gradient(150deg, rgba(231, 188, 129, 0.13), rgba(231, 188, 129, 0.02));
+}
+
+.glow-gold {
+  background: radial-gradient(closest-side, rgba(231, 188, 129, 0.1), transparent);
+}
+
+.glow-gold-bright {
+  background: radial-gradient(closest-side, rgba(231, 188, 129, 0.22), transparent);
+}
+
+.glow-gold-wide {
+  background: radial-gradient(ellipse 60% 120% at 50% 50%, rgba(231, 188, 129, 0.09), transparent);
+}
+
+/* ————— mobile carousel helpers: hide the scrollbar on horizontal
+   scroll-snap rows (swipe affordance stays) ————— */
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ————— Reel player: self-hosted muted video filling the 9:16 card face.
+   (The old Instagram embed needed a zoom-crop + edge masks to hide its white
+   chrome; native <video> has none.) ————— */
+
+.reel-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  background: var(--color-ink-3);
+}
+
+/* ————— coverflow stage: height follows the card size at every viewport so
+   the footer/counter never collide with the cards ————— */
+
+.coverflow-stage {
+  height: calc(min(310px, 74vw) * 1.778 + 104px);
+}
+
+/* contain the coverflow fan — its transformed peek cards must never widen
+   the page (mobile layout viewports expand to fit overflowing content) */
+.coverflow-stage {
+  overflow: hidden;
+}
+
+html {
+  overflow-x: clip;
+}

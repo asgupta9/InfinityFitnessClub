@@ -33,7 +33,7 @@ export default function WhatsAppFab() {
           href={waLink("Hi Infinity Fitness Club!")}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 border-x border-[var(--color-line)] bg-[rgba(37,211,102,0.12)] py-3.5 text-[0.72rem] font-medium text-[var(--color-wa)] transition-colors active:bg-[rgba(37,211,102,0.22)]"
+          className="flex items-center justify-center gap-2 border-x border-[var(--color-line)] bg-[rgba(231,188,129,0.12)] py-3.5 text-[0.72rem] font-medium text-[var(--color-gold)] transition-colors active:bg-[rgba(231,188,129,0.22)]"
         >
           <IconWhatsApp className="h-4 w-4" />
           WhatsApp
@@ -55,7 +55,7 @@ export default function WhatsAppFab() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Infinity Fitness Club on WhatsApp"
-        className="fixed bottom-24 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--color-gold-bright),var(--color-gold) 55%,var(--color-gold-deep))] text-[var(--color-ink)] shadow-[0_16px_44px_-10px_rgba(231,188,129,0.6)] transition-transform duration-400 hover:scale-110 sm:bottom-10 sm:right-7 sm:h-16 sm:w-16"
+        className="fixed bottom-24 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full fab-gold transition-transform duration-400 hover:scale-110 sm:bottom-10 sm:right-7 sm:h-16 sm:w-16"
         style={{ animation: "gold-pulse 2.6s cubic-bezier(0.16,1,0.3,1) infinite" }}
       >
         <IconWhatsApp className="h-7 w-7 sm:h-8 sm:w-8" />

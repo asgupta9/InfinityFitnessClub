@@ -6,7 +6,7 @@ export default function Visit() {
   return (
     <section id="visit" className="relative overflow-hidden">
       {/* ambient glow */}
-      <div className="pointer-events-none absolute left-0 top-1/3 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(231,188,129,0.07),transparent)]" />
+      <div className="pointer-events-none absolute left-0 top-1/3 h-[520px] w-[520px] -translate-x-1/2 rounded-full glow-gold" />
 
       <div className="relative mx-auto max-w-[1280px] px-6 py-[clamp(80px,9vw,128px)] md:px-10">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">

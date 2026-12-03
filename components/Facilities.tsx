@@ -19,9 +19,22 @@ export default function Facilities() {
         </Reveal>
       </div>
 
-      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/* mobile: horizontal scroll-snap carousel (one long stack is too tall);
+          sm+: the original grid. Focusable + role=group so keyboard users can
+          scroll it (WCAG 2.1.1) */}
+      <div
+        role="group"
+        aria-label="Facilities — scroll for more"
+        tabIndex={0}
+        className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6 -mx-6 px-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+      >
         {facilities.map((f, i) => (
-          <Reveal key={f.title} delay={(i % 3) * 0.1} as="article" className="card group relative overflow-hidden rounded-sm">
+          <Reveal
+            key={f.title}
+            delay={(i % 3) * 0.1}
+            as="article"
+            className="card group relative w-[82%] min-w-[82%] shrink-0 snap-start overflow-hidden rounded-sm sm:w-auto sm:min-w-0"
+          >
             <div className="relative h-64 overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -44,8 +57,12 @@ export default function Facilities() {
         ))}
 
         {/* CTA card — completes the grid with a conversion prompt */}
-        <Reveal delay={0.3} as="article" className="relative flex flex-col items-start justify-center overflow-hidden rounded-sm border border-[rgba(231,188,129,0.35)] bg-[linear-gradient(150deg,rgba(231,188,129,0.12),rgba(231,188,129,0.02))] p-8">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[radial-gradient(closest-side,rgba(231,188,129,0.22),transparent)]" />
+        <Reveal
+          delay={0.3}
+          as="article"
+          className="relative flex w-[82%] min-w-[82%] shrink-0 snap-start flex-col items-start justify-center overflow-hidden rounded-sm border border-[rgba(231,188,129,0.35)] tile-gold-gradient p-8 sm:w-auto sm:min-w-0"
+        >
+          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full glow-gold-bright" />
           <p className="font-[family-name:var(--font-mono)] text-[0.62rem] uppercase tracking-[0.32em] text-[var(--color-gold)]">
             See it in person
           </p>

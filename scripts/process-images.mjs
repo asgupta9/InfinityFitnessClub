@@ -144,4 +144,17 @@ await deWhite(path.join(LEGACY_SRC, "californiafitness_image.png"), out("brand/c
   featherLo: 190,
 });
 
+// 5) Faisal journey collage extras (owner-supplied, 2026-12-03)
+for (const [src, dest] of [
+  ["IMG_7238.JPG.jpeg", "faisal/faisal-05.webp"],
+  ["IMG_7234.JPG.jpeg", "faisal/faisal-06.webp"],
+]) {
+  await sharp(path.join(GALLERY_SRC, src))
+    .rotate()
+    .resize({ width: 1000, withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toFile(out(dest));
+  console.log(src, "->", out(dest));
+}
+
 console.log("DONE");

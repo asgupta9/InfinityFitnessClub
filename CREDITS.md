@@ -35,3 +35,15 @@ License constraints observed:
 Note: an exact "bodybuilder in a cold plunge tub" photograph was not found on
 any free-license stock library (Unsplash, Pexels, Pixabay searched). That
 combination exists only on paid stock (iStock / Shutterstock / Adobe Stock).
+
+## `public/images/reels/*.webp`
+
+Used on: **Watch** coverflow carousel — poster frames for the club's own
+Instagram reels (served as card faces / player backdrops).
+
+| | |
+|---|---|
+| Source | The club's own Instagram posts (owner-selected URLs — see `lib/site.ts` `reelUrls`) |
+| Retrieved | 2026-12-03 via Instagram's `og:image` for each post |
+| Processing | cropped to 9:16 card ratio (720×1280), re-encoded webp q82 |
+| Rights | The club's own content, used with the owner's instruction. The Zumba poster (DYuvp-2zOEo) was excluded at the owner's request. |

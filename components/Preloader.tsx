@@ -8,7 +8,8 @@ export default function Preloader() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setDone(true), 1100);
+    // 2.2s presence (owner request) — gives the emblem time to read clearly
+    const t = setTimeout(() => setDone(true), 2200);
     return () => clearTimeout(t);
   }, []);
 
@@ -21,7 +22,6 @@ export default function Preloader() {
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[var(--color-ink)]"
           aria-hidden="true"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <motion.img
             src="/images/brand/logo-gold-sm.png"
             alt=""
@@ -43,7 +43,7 @@ export default function Preloader() {
           <motion.span
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 2.2, ease: "linear" }}
             className="mt-5 h-px w-28 origin-left bg-gradient-to-r from-transparent via-[var(--color-gold)] to-transparent"
           />
         </motion.div>

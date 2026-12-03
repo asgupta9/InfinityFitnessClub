@@ -4,9 +4,9 @@ import { IconArrow, IconWhatsApp } from "./Icons";
 
 export default function Pricing() {
   return (
-    <section id="plans" className="relative border-y border-[var(--color-line-soft)] bg-[var(--color-ink-2)]">
+    <section id="plans" className="relative overflow-hidden border-y border-[var(--color-line-soft)] bg-[var(--color-ink-2)]">
       {/* ambient gold glow */}
-      <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(231,188,129,0.09),transparent)]" />
+      <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full glow-gold" />
 
       <div className="relative mx-auto max-w-[1280px] px-6 py-[clamp(80px,9vw,128px)] md:px-10">
         <Reveal className="mx-auto max-w-[680px] text-center">
@@ -22,13 +22,21 @@ export default function Pricing() {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
+        {/* mobile: horizontal scroll-snap carousels (stacked cards make the
+            section endless on phones); md+: the original grid.
+            Focusable + role=group so keyboard users can scroll (WCAG 2.1.1) */}
+        <div
+          role="group"
+          aria-label="Membership plans — scroll for more"
+          tabIndex={0}
+          className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-6 pt-4 -mx-6 md:mx-0 md:grid md:grid-cols-3 md:snap-none md:overflow-visible md:px-0 md:pb-0 md:pt-0"
+        >
           {plans.slice(0, 3).map((plan, i) => (
             <Reveal
               key={plan.id}
               delay={i * 0.12}
               as="article"
-              className={`card relative flex flex-col rounded-sm p-8 ${plan.badge ? "gold-ring !border-[rgba(231,188,129,0.5)]" : ""}`}
+              className={`card relative flex w-[82%] min-w-[82%] shrink-0 snap-start flex-col rounded-sm p-8 md:w-auto md:min-w-0 ${plan.badge ? "gold-ring !border-[rgba(231,188,129,0.5)]" : ""}`}
             >
               {plan.badge && (
                 <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-[var(--color-gold-bright)] to-[var(--color-gold-deep)] px-4 py-1.5 font-[family-name:var(--font-mono)] text-[0.6rem] font-medium uppercase tracking-[0.24em] text-[var(--color-ink)]">
@@ -75,9 +83,19 @@ export default function Pricing() {
         </div>
 
         {/* passes row */}
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
+        <div
+          role="group"
+          aria-label="Passes — scroll for more"
+          tabIndex={0}
+          className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-6 -mx-6 md:mx-0 md:grid md:grid-cols-3 md:snap-none md:overflow-visible md:px-0 md:pb-0"
+        >
           {plans.slice(3).map((plan, i) => (
-            <Reveal key={plan.id} delay={i * 0.1} as="article" className="card flex flex-col rounded-sm p-8">
+            <Reveal
+              key={plan.id}
+              delay={i * 0.1}
+              as="article"
+              className="card flex w-[82%] min-w-[82%] shrink-0 snap-start flex-col rounded-sm p-8 md:w-auto md:min-w-0"
+            >
               <h3 className="font-[family-name:var(--font-mono)] text-[0.72rem] uppercase tracking-[0.3em] text-[var(--color-mute)]">
                 {plan.name}
               </h3>

@@ -9,7 +9,7 @@ export default function Marquee() {
       <div className="shimmer-line" />
       <div className="marquee-mask relative overflow-hidden py-8">
         {/* ambient gold glow behind the ticker */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_120%_at_50%_50%,rgba(231,188,129,0.09),transparent)]" />
+        <div className="pointer-events-none absolute inset-0 glow-gold-wide" />
         <div className="marquee-track items-center gap-12" style={{ ["--marquee-duration" as string]: "42s" }}>
           {row.map((word, i) => (
             <span key={i} className="flex items-center gap-12">
