@@ -104,3 +104,9 @@ export const IconQuote = ({ className = "" }: P) => (
     <path d="M0 36V20.7C0 9.3 6.2 2.2 17.2 0l2 4.3C12.8 6.5 9.5 10.4 9.2 16H18v20H0Zm30 0V20.7C30 9.3 36.2 2.2 47.2 0l2 4.3c-6.4 2.2-9.7 6.1-10 11.7H48v20H30Z" />
   </svg>
 );
+
+export const IconStar = ({ className = "" }: P) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M12 2.5l2.79 6.23 6.71.7-5.05 4.5 1.5 6.7L12 17.27l-5.95 3.36 1.5-6.7L2.5 9.43l6.71-.7L12 2.5z" />
+  </svg>
+);

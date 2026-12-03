@@ -8,6 +8,7 @@ import Facilities from "@/components/Facilities";
 import Equipment from "@/components/Equipment";
 import Gallery from "@/components/Gallery";
 import Reels from "@/components/Reels";
+import Reviews from "@/components/Reviews";
 import Pricing from "@/components/Pricing";
 import Faq from "@/components/Faq";
 import Visit from "@/components/Visit";
@@ -28,6 +29,7 @@ export default function Home() {
         <Equipment />
         <Gallery />
         <Reels />
+        <Reviews />
         <Pricing />
         <Faq />
         <Visit />

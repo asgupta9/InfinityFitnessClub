@@ -22,9 +22,12 @@ export const site = {
     country: "IN",
   },
   geo: { lat: 28.1118032, lng: 76.8284748 },
-  mapShare: "https://maps.app.goo.gl/g8MGp6eiAmTPy2uXA",
+  // Full Google Maps place URL (the old maps.app.goo.gl short link opened a
+  // limited view without the place details).
+  mapShare:
+    "https://www.google.com/maps/place/INFINITY+FITNESS+CLUB/@28.1118032,76.8284748,17z/data=!3m1!4b1!4m6!3m5!1s0x390d35b77a40bb2b:0xeda8a70810f5da45!8m2!3d28.1118032!4d76.8284748!16s%2Fg%2F11n52nz36c",
   mapEmbed:
-    "https://maps.google.com/maps?q=28.1118032,76.8284748&z=17&output=embed",
+    "https://maps.google.com/maps?q=28.1118032,76.8284748+(Infinity+Fitness+Club)&z=17&output=embed",
   instagram: "https://www.instagram.com/infinityfitnessclubindia/",
   facebook:
     "https://www.facebook.com/profile.php?id=61587777463829&mibextid=wwXIfr",
@@ -41,6 +44,7 @@ export const nav = [
   { href: "#about", label: "About" },
   { href: "#facilities", label: "Facilities" },
   { href: "#gallery", label: "Gallery" },
+  { href: "#reviews", label: "Reviews" },
   { href: "#plans", label: "Membership" },
   { href: "#visit", label: "Visit" },
 ] as const;
@@ -273,3 +277,53 @@ export function reelEmbed(url: string): { code: string; embed: string; post: str
     post: `https://www.instagram.com/${m[1]}/${m[2]}/`,
   };
 }
+
+/**
+ * Google reviews — REAL quotes scraped verbatim from the club's public Google
+ * Maps place page on 2026-12-03 (5★ reviews only, as displayed; wording and
+ * emojis preserved — the no-fabrication rule forbids edits or invented quotes).
+ * Full rating picture on Google: 5.0 average, 84 reviews (83 five-star).
+ */
+export const googleReviews = [
+  {
+    name: "Shad Khan",
+    meta: "3 reviews · 1 photo",
+    text: "Budget friendly gym and give uss more facilities and good experience with infinity team",
+    date: "2 months ago",
+  },
+  {
+    name: "Abhishek",
+    meta: "2 reviews · 1 photo",
+    text: "excellent gym , well maintained machine\nGood trainer behaviour over all experience is best at this gym",
+    date: "2 months ago",
+  },
+  {
+    name: "Riyan Habib",
+    meta: "1 review · 1 photo",
+    // ellipsis is Google's own truncation marker — kept verbatim
+    text: "Best gym in town 🔥 …",
+    date: "2 weeks ago",
+  },
+  {
+    name: "SAMEEN GAMERZ",
+    meta: "2 reviews · 1 photo",
+    text: "Infinity fitness club are very budget friendly gym and give us better experience with our workout and all machines are improtes other country",
+    date: "2 months ago",
+  },
+  {
+    name: "Chanchal Goyal",
+    meta: "4 reviews · 16 photos",
+    text: "Best Gym Of our area with best equipments\nTrainers are also very good well environment",
+    date: "2 months ago",
+  },
+] as const;
+
+/** Google's own review topic chips shown on the place page (real counts). */
+export const reviewTopics = [
+  "clean environment",
+  "knowledgeable trainers",
+  "friendly staff",
+  "zumba instructor",
+  "well maintained",
+  "excellent equipment",
+] as const;

@@ -47,3 +47,33 @@ Instagram reels (served as card faces / player backdrops).
 | Retrieved | 2026-12-03 via Instagram's `og:image` for each post |
 | Processing | cropped to 9:16 card ratio (720×1280), re-encoded webp q82 |
 | Rights | The club's own content, used with the owner's instruction. The Zumba poster (DYuvp-2zOEo) was excluded at the owner's request. |
+
+## `public/videos/reels/*.mp4`
+
+Used on: **Watch** coverflow carousel — self-hosted muted reel videos (replaced
+Instagram embeds, which cannot inline-play on mobile).
+
+| | |
+|---|---|
+| Source | The club's own Instagram reels (owner-supplied URLs — `lib/site.ts` `reelUrls`) |
+| Retrieved | 2026-12-03 from the public Instagram embed data of each post |
+| Rights | The club's own content, used with the owner's instruction. Always muted on-site (site rule: no music). |
+
+## `public/images/brand/icon-*.png`, `apple-icon-180.png`
+
+Used on: browser tab favicon + iOS home-screen icon.
+
+| | |
+|---|---|
+| Source | Generated from `logo-gold.png` (the club's own logo) — dark #0a0908 rounded tile + centered gold logo |
+| Processing | `scripts/process-images.mjs` §6 (`sharp`), 32/180/192/512px |
+| Rights | The club's own brand mark. |
+
+## Reviews section text
+
+Used on: **Reviews** section.
+
+| | |
+|---|---|
+| Source | Real reviews scraped verbatim from the club's public Google Maps place page (5★ only), 2026-12-03 |
+| Rights | Quoted word-for-word (incl. typos/emojis) with attribution and date — no edits, no fabricated quotes (site hard rule). Topic chips are Google's own review keywords with their real counts. |

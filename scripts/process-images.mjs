@@ -157,4 +157,27 @@ for (const [src, dest] of [
   console.log(src, "->", out(dest));
 }
 
+// 6) Tab/app icons: dark rounded tile + centered gold logo (2026-12-03)
+async function makeIcon(size, dest, { radius = Math.round(size * 0.2), logoScale = 0.68 } = {}) {
+  const logo = await sharp(out("brand/logo-gold.png"))
+    .resize({ width: Math.round(size * logoScale) })
+    .png()
+    .toBuffer();
+  const mask = Buffer.from(
+    `<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="white"/></svg>`
+  );
+  const composed = await sharp({
+    create: { width: size, height: size, channels: 4, background: { r: 10, g: 9, b: 8, alpha: 1 } },
+  })
+    .composite([{ input: logo, gravity: "centre" }])
+    .png()
+    .toBuffer();
+  await sharp(composed).joinChannel(mask).png({ compressionLevel: 9 }).toFile(dest);
+  console.log("icon ->", dest);
+}
+await makeIcon(32, out("brand/icon-32.png"), { radius: 7 });
+await makeIcon(192, out("brand/icon-192.png"));
+await makeIcon(512, out("brand/icon-512.png"));
+await makeIcon(180, out("brand/apple-icon-180.png"), { radius: 0 });
+
 console.log("DONE");
