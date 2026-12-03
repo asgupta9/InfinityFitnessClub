@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+/* ————————————————————————————————————————————————
+   Infinity Fitness Club — "Noir & Gold" design system
+   (docs/02-DECISIONS.md · D2)
+———————————————————————————————————————————————— */
+
+@theme {
+  --color-ink: #0a0908; /* warm near-black (PAC DNA) */
+  --color-ink-2: #0f0d0b; /* elevated surface */
+  --color-ink-3: #16120e; /* cards */
+  --color-bone: #f4efe7; /* warm off-white */
+  --color-bone-dim: #cfc8bb;
+  --color-mute: #a39a8c;
+  --color-line: #2a2520;
+  --color-line-soft: #1c1814;
+  --color-gold: #e7bc81; /* champagne gold (PAC accent) */
+  --color-gold-deep: #d58c3b;
+  --color-gold-bright: #f8d193;
+  --color-wa: #25d366;
+
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* motion DNA — PAC ease curves */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-marquee-slow: marquee 64s linear infinite;
+  --animate-wa-pulse: wa-pulse 2.6s var(--ease-out-expo) infinite;
+  --animate-ken-burns: ken-burns 18s var(--ease-in-out) infinite alternate;
+  --animate-shimmer: shimmer 2.8s var(--ease-in-out) infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-float-y: float-y 7s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes wa-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.45); }
+  70% { box-shadow: 0 0 0 18px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+
+@keyframes gold-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(231, 188, 129, 0.5), 0 16px 44px -10px rgba(231, 188, 129, 0.6); }
+  70% { box-shadow: 0 0 0 20px rgba(231, 188, 129, 0), 0 16px 44px -10px rgba(231, 188, 129, 0.6); }
+  100% { box-shadow: 0 0 0 0 rgba(231, 188, 129, 0), 0 16px 44px -10px rgba(231, 188, 129, 0.6); }
+}
+
+@keyframes shimmer-line {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes glow-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes ken-burns {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.12) translate(-1.5%, -1%); }
+}
+
+@keyframes shimmer {
+  0%, 100% { background-position: -150% 0; }
+  50% { background-position: 250% 0; }
+}
+
+@keyframes float-y {
+  from { transform: translateY(-10px); }
+  to { transform: translateY(10px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ————— base ————— */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+/* ————— type helpers ————— */
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
+.text-gold-gradient {
+  background: linear-gradient(115deg, var(--color-gold-bright) 0%, var(--color-gold) 38%, var(--color-gold-deep) 78%, var(--color-gold-bright) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s var(--ease-in-out) infinite;
+}
+
+.italic-accent {
+  font-style: italic;
+  color: var(--color-gold);
+}
+
+/* ————— surfaces & hairlines ————— */
+
+.card {
+  background: linear-gradient(160deg, rgba(244, 239, 231, 0.035), rgba(244, 239, 231, 0.012));
+  border: 1px solid var(--color-line);
+  transition: border-color 0.5s var(--ease-out-quart), transform 0.5s var(--ease-out-quart), background 0.5s;
+}
+
+.card:hover {
+  border-color: rgba(231, 188, 129, 0.45);
+  transform: translateY(-6px);
+  background: linear-gradient(160deg, rgba(231, 188, 129, 0.07), rgba(244, 239, 231, 0.015));
+}
+
+.hairline {
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.gold-ring {
+  box-shadow: 0 0 0 1px rgba(231, 188, 129, 0.35), 0 18px 60px -18px rgba(231, 188, 129, 0.28);
+}
+
+/* ————— buttons (PAC pill DNA) ————— */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.05rem 1.9rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s var(--ease-out-quart), background 0.35s, color 0.35s, border-color 0.35s, box-shadow 0.45s;
+  will-change: transform;
+}
+
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary {
+  background: linear-gradient(120deg, var(--color-gold-bright), var(--color-gold) 55%, var(--color-gold-deep));
+  color: var(--color-ink);
+  box-shadow: 0 14px 44px -14px rgba(231, 188, 129, 0.55);
+}
+
+.btn-primary:hover { box-shadow: 0 20px 60px -12px rgba(231, 188, 129, 0.7); }
+
+.btn-ghost {
+  color: var(--color-bone);
+  border: 1px solid var(--color-line);
+  background: transparent;
+}
+
+.btn-ghost:hover {
+  border-color: var(--color-gold);
+  background: rgba(231, 188, 129, 0.08);
+}
+
+.btn .arr {
+  display: inline-flex;
+  transition: transform 0.5s var(--ease-out-quart);
+}
+
+.btn:hover .arr { transform: translateX(5px); }
+
+/* ————— marquee ————— */
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 36s) linear infinite;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+/* ————— vibrancy: gold shimmer accents ————— */
+
+.shimmer-line {
+  position: relative;
+  overflow: hidden;
+  height: 1px;
+  background: var(--color-line-soft);
+}
+
+.shimmer-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(231, 188, 129, 0.85), transparent);
+  animation: shimmer-line 5s var(--ease-in-out) infinite;
+}
+
+.marquee-word {
+  background: linear-gradient(110deg, rgba(231, 188, 129, 0.28) 0%, rgba(231, 188, 129, 0.9) 50%, rgba(231, 188, 129, 0.28) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s var(--ease-in-out) infinite;
+  text-shadow: 0 0 42px rgba(231, 188, 129, 0.22);
+}
+
+.gold-glow {
+  text-shadow: 0 0 28px rgba(231, 188, 129, 0.35);
+}
+
+/* light sweep on hover for cards */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(231, 188, 129, 0.12) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.card:hover::after {
+  transform: translateX(120%);
+}
+
+/* ————— hero slideshow ————— */
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.6s var(--ease-in-out);
+}
+
+.hero-slide.is-active { opacity: 1; }
+
+.hero-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: ken-burns 18s var(--ease-in-out) infinite alternate;
+}
+
+.hero-veil {
+  background:
+    linear-gradient(180deg, rgba(10, 9, 8, 0.72) 0%, rgba(10, 9, 8, 0.18) 34%, rgba(10, 9, 8, 0.55) 72%, rgba(10, 9, 8, 0.96) 100%),
+    linear-gradient(90deg, rgba(10, 9, 8, 0.6), transparent 55%);
+}
+
+/* ————— gallery ————— */
+
+.gallery-item img {
+  transition: transform 0.9s var(--ease-out-expo), filter 0.6s;
+  filter: saturate(0.92) contrast(1.03);
+}
+
+.gallery-item:hover img {
+  transform: scale(1.06);
+  filter: saturate(1.05) contrast(1.05);
+}
+
+/* ————— FAQ ————— */
+
+.faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s var(--ease-out-quart);
+}
+
+.faq-item.is-open .faq-body { grid-template-rows: 1fr; }
+.faq-body > div { overflow: hidden; }
+
+.faq-item.is-open .faq-plus { transform: rotate(45deg); color: var(--color-gold); }
+
+/* ————— reduced motion ————— */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
