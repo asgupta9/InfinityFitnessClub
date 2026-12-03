@@ -26,7 +26,7 @@ export default function Facilities() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={f.img}
-                alt={`${f.title} at Infinity Fitness Club`}
+                alt={f.alt}
                 className={`h-full w-full object-cover ${f.pos} transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.08]`}
                 loading="lazy"
               />

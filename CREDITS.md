@@ -1,0 +1,37 @@
+# Image credits & licenses
+
+Record of every externally sourced image used on the site. Club-photography
+files under `public/images/gallery/` are the club's own — all rights reserved,
+no external license applies.
+
+## `public/images/cards/cold-plunge.webp`
+
+Used on: **Recovery Suite** facility card (facilities section).
+
+| | |
+|---|---|
+| Source | Pexels — <https://www.pexels.com/photo/shirtless-man-on-a-frozen-lake-14815629/> |
+| Photographer | Olavi Anttila |
+| License | [Pexels License](https://www.pexels.com/license/) — free for commercial use, attribution not required |
+| Retrieved | 2026-12-03 |
+| Processing | resized to 1600px wide, re-encoded webp q82 (original 1800×1338 JPEG) |
+
+License constraints observed:
+
+- Commercial use on this marketing site is explicitly permitted.
+- Attribution is not required, but the source is recorded here regardless.
+- No false endorsement is implied: the photo is generic card imagery, the
+  subject does not endorse the club, and no third-party brands are visible.
+- The file is not redistributed as stock and not used in a trademark.
+- The pictured person is not depicted in a bad light.
+
+## Rejected candidates (kept out of the repo)
+
+| Candidate | License | Why rejected |
+|---|---|---|
+| Unsplash — "a man with a beard is in a tub of ice" (Rory McKeever) | Unsplash License (free commercial) | Valid license, but B&W grimace tone off-brand; subject not athletic |
+| Pexels — cryotherapy chamber (CryoBuilt Everest) | Pexels License | Third-party brand visible across frame (mask, gloves, chamber) → trademark / false-endorsement risk; cryotherapy ≠ cold plunge |
+
+Note: an exact "bodybuilder in a cold plunge tub" photograph was not found on
+any free-license stock library (Unsplash, Pexels, Pixabay searched). That
+combination exists only on paid stock (iStock / Shutterstock / Adobe Stock).

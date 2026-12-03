@@ -90,6 +90,7 @@ export const facilities = [
     body: "State-of-the-art free weights and machines for serious, progressive strength work.",
     img: "/images/gallery/gym-01.webp",
     pos: "object-[30%_center]",
+    alt: "Dumbbell rack and strength training floor at Infinity Fitness Club",
   },
   {
     title: "Cardio Zone",
@@ -97,6 +98,7 @@ export const facilities = [
     body: "A dedicated cardio section to build endurance, warm up right, and cool down properly.",
     img: "/images/gallery/gym-11.webp",
     pos: "object-center",
+    alt: "Cardio zone with treadmills at Infinity Fitness Club",
   },
   {
     title: "Group Studio",
@@ -104,6 +106,7 @@ export const facilities = [
     body: "Zumba, strength circuits and mobility work — coached group sessions with real energy.",
     img: "/images/gallery/gym-04.webp",
     pos: "object-center",
+    alt: "Group training studio at Infinity Fitness Club",
   },
   {
     title: "Functional Training",
@@ -111,13 +114,15 @@ export const facilities = [
     body: "Sled tracks, open space and tools for circuits, mobility and athletic conditioning.",
     img: "/images/gallery/gym-10.webp",
     pos: "object-center",
+    alt: "Functional training sled track at Infinity Fitness Club",
   },
   {
     title: "Recovery Suite",
     tag: "Recover",
     body: "Optional paid recovery access — steam baths to unwind deeper and a guided cold plunge for sharper recovery.",
-    img: "/images/gallery/gym-06.webp",
+    img: "/images/cards/cold-plunge.webp",
     pos: "object-center",
+    alt: "Cold plunge recovery",
   },
 ] as const;
 
