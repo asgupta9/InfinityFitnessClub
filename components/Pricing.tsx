@@ -22,19 +22,19 @@ export default function Pricing() {
           </p>
         </Reveal>
 
-        {/* mobile: horizontal scroll-snap carousels (stacked cards make the
-            section endless on phones); md+: the original grid.
-            Focusable + role=group so keyboard users can scroll (WCAG 2.1.1) */}
+        {/* ONE row of all six cards: horizontal scroll-snap on mobile
+            (two stacked rows made the section endless on phones); md+: the
+            3×2 grid. Focusable + role=group for keyboard scroll (WCAG 2.1.1) */}
         <div
           role="group"
           aria-label="Membership plans — scroll for more"
           tabIndex={0}
           className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-6 pt-4 -mx-6 md:mx-0 md:grid md:grid-cols-3 md:snap-none md:overflow-visible md:px-0 md:pb-0 md:pt-0"
         >
-          {plans.slice(0, 3).map((plan, i) => (
+          {plans.map((plan, i) => (
             <Reveal
               key={plan.id}
-              delay={i * 0.12}
+              delay={(i % 3) * 0.12}
               as="article"
               className={`card relative flex w-[82%] min-w-[82%] shrink-0 snap-start flex-col rounded-sm p-8 md:w-auto md:min-w-0 ${plan.badge ? "gold-ring !border-[rgba(231,188,129,0.5)]" : ""}`}
             >
@@ -76,53 +76,7 @@ export default function Pricing() {
                 className={`btn mt-8 w-full justify-center ${plan.badge ? "btn-primary" : "btn-ghost"}`}
               >
                 <IconWhatsApp className="h-[18px] w-[18px]" />
-                Join on WhatsApp
-              </a>
-            </Reveal>
-          ))}
-        </div>
-
-        {/* passes row */}
-        <div
-          role="group"
-          aria-label="Passes — scroll for more"
-          tabIndex={0}
-          className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-6 -mx-6 md:mx-0 md:grid md:grid-cols-3 md:snap-none md:overflow-visible md:px-0 md:pb-0"
-        >
-          {plans.slice(3).map((plan, i) => (
-            <Reveal
-              key={plan.id}
-              delay={i * 0.1}
-              as="article"
-              className="card flex w-[82%] min-w-[82%] shrink-0 snap-start flex-col rounded-sm p-8 md:w-auto md:min-w-0"
-            >
-              <h3 className="font-[family-name:var(--font-mono)] text-[0.72rem] uppercase tracking-[0.3em] text-[var(--color-mute)]">
-                {plan.name}
-              </h3>
-              <div className="mt-5 flex items-baseline gap-3">
-                <span className="font-[family-name:var(--font-display)] text-[clamp(2.2rem,3.6vw,2.8rem)] leading-none text-[var(--color-bone)]">
-                  {plan.price}
-                </span>
-                <span className="font-[family-name:var(--font-mono)] text-[0.66rem] uppercase tracking-[0.22em] text-[var(--color-gold)]">
-                  {plan.period}
-                </span>
-              </div>
-              <ul className="mt-7 flex-1 space-y-3 border-t border-[var(--color-line)] pt-6">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex gap-3 text-[0.86rem] font-light leading-relaxed text-[var(--color-bone-dim)]">
-                    <span className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rotate-45 bg-[var(--color-gold)]" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <a
-                href={waLink(plan.waMessage)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-ghost mt-7 w-full justify-center"
-              >
-                <IconWhatsApp className="h-[18px] w-[18px]" />
-                Get this pass
+                {plan.id.includes("pass") ? "Get this pass" : "Join on WhatsApp"}
               </a>
             </Reveal>
           ))}

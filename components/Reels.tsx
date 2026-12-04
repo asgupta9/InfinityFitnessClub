@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import Reveal from "./Reveal";
 import { reelEmbed, reelUrls, site } from "@/lib/site";
-import { IconInstagram, IconWhatsApp } from "./Icons";
+import { IconInstagram, IconSoundOff, IconSoundOn, IconWhatsApp } from "./Icons";
 
 const AUTO_ADVANCE_MS = 7000;
 const RESUME_GRACE_MS = 3000;
@@ -14,12 +14,13 @@ const IDLE_TIMEOUT_MS = 10000;
  * "Watch" — Instagram reels as a vibrant coverflow carousel.
  *
  * Behaviour:
- * - The active reel sits front-and-centre with its live player (muted — the
- *   site never plays music); peek reels fan behind as tilted poster cards.
- * - Reels are self-hosted muted <video> elements (the club's own footage).
- *   Instagram's embed cannot inline-play on mobile — it serves a link card
- *   instead of a player — so the embed was replaced with local mp4s. This
- *   also keeps the hard rule trivially: no IG chrome, no mute chips, ever.
+ * - The active reel sits front-and-centre with its live player; peek reels fan
+ *   behind as tilted poster cards.
+ * - Reels are self-hosted <video> elements (the club's own footage, with
+ *   original audio). Instagram's embed cannot inline-play on mobile — it
+ *   serves a link card instead of a player — so the embed was replaced with
+ *   local mp4s. Videos start muted (browsers block sound-before-gesture) and
+ *   a sound button unmutes; the preference carries across slides.
  * - Exactly one player is mounted at a time: switching slides unmounts the old
  *   video, so the previous reel stops the moment a new one is shown.
  * - The carousel keeps rotating on its own while nobody is engaging with it.
@@ -33,6 +34,7 @@ export default function Reels() {
   const [idx, setIdx] = useState(0);
   const [inView, setInView] = useState(false);
   const [engaged, setEngaged] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -188,10 +190,10 @@ export default function Reels() {
                         loading="lazy"
                       />
                       {/* exactly one live player: the active card only.
-                          Self-hosted muted video — plays inline on mobile,
-                          never any IG chrome or mute controls (site rule).
-                          Keyboard-reachable play/pause button satisfies
-                          WCAG 2.2.2 (pause mechanism for auto-playing media) */}
+                          Self-hosted video — plays inline on mobile. Starts
+                          muted (browsers only allow sound after a user tap);
+                          the sound button unmutes. Keyboard-reachable
+                          play/pause layer satisfies WCAG 2.2.2. */}
                       {isActive && inView && (
                         <>
                           <video
@@ -200,7 +202,7 @@ export default function Reels() {
                             className="reel-frame"
                             poster={`/images/reels/${r.code}.webp`}
                             autoPlay={!reduced}
-                            muted
+                            muted={!soundOn}
                             loop
                             playsInline
                             preload="auto"
@@ -219,6 +221,32 @@ export default function Reels() {
                             }}
                             className="absolute inset-0 z-[3] cursor-pointer bg-transparent"
                           />
+                          {/* tap for sound — videos carry their original audio */}
+                          <button
+                            type="button"
+                            aria-label={soundOn ? "Mute reel" : "Unmute reel"}
+                            aria-pressed={soundOn}
+                            onFocus={engage}
+                            onClick={(e) => {
+                              const v = e.currentTarget.parentElement?.querySelector("video");
+                              if (!v) return;
+                              engage();
+                              const next = !soundOn;
+                              v.muted = !next;
+                              if (next && v.paused) {
+                                // if the browser blocks sound+autoplay, fall back to muted
+                                void v.play().catch(() => {
+                                  v.muted = true;
+                                  setSoundOn(false);
+                                  void v.play();
+                                });
+                              }
+                              setSoundOn(next);
+                            }}
+                            className="absolute bottom-4 right-4 z-[4] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[rgba(231,188,129,0.5)] bg-[rgba(10,9,8,0.65)] text-[var(--color-gold)] backdrop-blur-sm transition-colors hover:border-[var(--color-gold)] hover:bg-[rgba(10,9,8,0.85)]"
+                          >
+                            {soundOn ? <IconSoundOn className="h-4 w-4" /> : <IconSoundOff className="h-4 w-4" />}
+                          </button>
                         </>
                       )}
                       {!isActive && (

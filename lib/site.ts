@@ -181,12 +181,12 @@ export const plans: Plan[] = [
   {
     id: "three-month",
     name: "3-Month Membership",
-    price: "₹6,500",
+    price: "₹7,500",
     period: "/ 3 months",
     was: "₹12,000",
-    note: "≈ ₹72 per day",
+    note: "≈ ₹83 per day",
     features: planFeatures,
-    waMessage: "Hi Infinity Fitness Club! I'm interested in the 3-Month Membership (₹6,500). Please share details.",
+    waMessage: "Hi Infinity Fitness Club! I'm interested in the 3-Month Membership (₹7,500). Please share details.",
   },
   {
     id: "monthly",

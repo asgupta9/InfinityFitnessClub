@@ -110,3 +110,18 @@ export const IconStar = ({ className = "" }: P) => (
     <path d="M12 2.5l2.79 6.23 6.71.7-5.05 4.5 1.5 6.7L12 17.27l-5.95 3.36 1.5-6.7L2.5 9.43l6.71-.7L12 2.5z" />
   </svg>
 );
+
+export const IconSoundOn = ({ className = "" }: P) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="M11 5 6 9H2v6h4l5 4V5z" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+    <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+  </svg>
+);
+
+export const IconSoundOff = ({ className = "" }: P) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="M11 5 6 9H2v6h4l5 4V5z" />
+    <path d="m16 9 6 6M22 9l-6 6" />
+  </svg>
+);
