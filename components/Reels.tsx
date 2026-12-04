@@ -6,10 +6,6 @@ import Reveal from "./Reveal";
 import { reelEmbed, reelUrls, site } from "@/lib/site";
 import { IconInstagram, IconSoundOff, IconSoundOn, IconWhatsApp } from "./Icons";
 
-const AUTO_ADVANCE_MS = 7000;
-const RESUME_GRACE_MS = 3000;
-const IDLE_TIMEOUT_MS = 10000;
-
 /**
  * "Watch" — Instagram reels as a vibrant coverflow carousel.
  *
@@ -23,47 +19,40 @@ const IDLE_TIMEOUT_MS = 10000;
  *   a sound button unmutes; the preference carries across slides.
  * - Exactly one player is mounted at a time: switching slides unmounts the old
  *   video, so the previous reel stops the moment a new one is shown.
- * - The carousel keeps rotating on its own while nobody is engaging with it.
- *   It pauses while the stage is hovered/touched or the player is tapped,
- *   and resumes automatically after a grace beat.
+ * - A reel plays through to its end before the carousel moves on: the next
+ *   slide is triggered by the video's `ended` event, never by a fixed timer,
+ *   so nothing is cut off mid-reel. The progress bar runs on the video's own
+ *   clock, so it fills in step with the reel and freezes when playback pauses.
+ *   Tapping the stage pauses the reel, which also holds the carousel.
+ * - The player mounts once the section nears the viewport and stays mounted,
+ *   but playback is tied to visibility: scrolling the stage off screen (up or
+ *   down) pauses the video — and with it the audio — and scrolling back
+ *   resumes the reel where it left off.
  */
 export default function Reels() {
   const reels = reelUrls.map(reelEmbed).filter((r): r is NonNullable<typeof r> => r !== null);
   const n = reels.length;
 
   const [idx, setIdx] = useState(0);
-  const [inView, setInView] = useState(false);
-  const [engaged, setEngaged] = useState(false);
+  const [armed, setArmed] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
-  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
-  /**
-   * User is interacting (hover, tap, or player focus) — hold the slide.
-   * Engagement self-expires after IDLE_TIMEOUT: touch devices fire mouseenter
-   * without a matching mouseleave, and the reel must keep moving when idle.
-   */
-  const engage = useCallback(() => {
-    if (resumeTimer.current) clearTimeout(resumeTimer.current);
-    setEngaged(true);
-    resumeTimer.current = setTimeout(() => setEngaged(false), IDLE_TIMEOUT_MS);
-  }, []);
-
-  /** User stopped pointing — resume rotation after a short grace beat. */
-  const disengage = useCallback(() => {
-    if (resumeTimer.current) clearTimeout(resumeTimer.current);
-    resumeTimer.current = setTimeout(() => setEngaged(false), RESUME_GRACE_MS);
-  }, []);
-
-  // mount players once the section nears the viewport
+  // mount the player once the section nears the viewport — and keep it mounted
+  // after that, so scrolling away and back resumes the reel instead of
+  // restarting it from the top
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          setInView(true);
+          setArmed(true);
           io.disconnect();
         }
       },
@@ -73,19 +62,41 @@ export default function Reels() {
     return () => io.disconnect();
   }, []);
 
-  // keep the reel moving whenever it's idle
+  // track on-screen visibility continuously: the reel's sound must not follow
+  // the user past this section, in either scroll direction
   useEffect(() => {
-    if (!inView || engaged || reduced || n < 2) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % n), AUTO_ADVANCE_MS);
-    return () => clearInterval(t);
-  }, [inView, engaged, reduced, n]);
-
-  useEffect(() => () => {
-    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    const el = stageRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), {
+      threshold: 0.15,
+    });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
+
+  // pause off screen, resume on screen — unless the viewer paused it by hand
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (!visible) {
+      v.pause();
+      return;
+    }
+    if (paused || reduced) return;
+    void v.play().catch(() => {
+      // autoplay with sound can be blocked — fall back to muted playback
+      if (!v.muted) {
+        v.muted = true;
+        setSoundOn(false);
+        void v.play().catch(() => {});
+      }
+    });
+  }, [visible, paused, reduced, idx]);
 
   const go = useCallback(
     (next: number) => {
+      // a fresh slide always plays — a manual pause belongs to the old reel only
+      setPaused(false);
       setIdx(((next % n) + n) % n);
     },
     [n]
@@ -132,9 +143,6 @@ export default function Reels() {
           <div
             ref={stageRef}
             className="coverflow-stage relative mt-14 select-none"
-            onMouseEnter={engage}
-            onMouseLeave={disengage}
-            onTouchStart={engage}
           >
             {/* stage glow behind the active card */}
             <div className="pointer-events-none absolute left-1/2 top-1/2 h-[460px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full glow-gold-bright opacity-60 blur-2xl" />
@@ -192,32 +200,47 @@ export default function Reels() {
                       {/* exactly one live player: the active card only.
                           Self-hosted video — plays inline on mobile. Starts
                           muted (browsers only allow sound after a user tap);
-                          the sound button unmutes. Keyboard-reachable
-                          play/pause layer satisfies WCAG 2.2.2. */}
-                      {isActive && inView && (
+                          the sound button unmutes. No `loop` — the reel must
+                          reach its end so `ended` can advance the carousel.
+                          Keyboard-reachable play/pause layer satisfies
+                          WCAG 2.2.2. */}
+                      {isActive && armed && (
                         <>
                           <video
+                            ref={videoRef}
                             key={r.code}
                             src={`/videos/reels/${r.code}.mp4`}
                             className="reel-frame"
                             poster={`/images/reels/${r.code}.webp`}
                             autoPlay={!reduced}
                             muted={!soundOn}
-                            loop
                             playsInline
                             preload="auto"
                             aria-label={`Infinity Fitness Club reel ${i + 1}`}
+                            onEnded={() => go(i + 1)}
+                            onTimeUpdate={(e) => {
+                              // drive the progress bar from the video clock —
+                              // no re-renders, and it tracks pause/resume for free
+                              const v = e.currentTarget;
+                              const bar = progressRef.current;
+                              if (!bar) return;
+                              const p = v.duration ? v.currentTime / v.duration : 0;
+                              bar.style.transform = `scaleX(${p})`;
+                            }}
                           />
                           <button
                             type="button"
                             aria-label={`Pause or play reel ${i + 1}`}
-                            onFocus={engage}
                             onClick={(e) => {
                               const v = e.currentTarget.parentElement?.querySelector("video");
                               if (!v) return;
-                              engage();
-                              if (v.paused) void v.play();
-                              else v.pause();
+                              if (v.paused) {
+                                void v.play().catch(() => {});
+                                setPaused(false);
+                              } else {
+                                v.pause();
+                                setPaused(true);
+                              }
                             }}
                             className="absolute inset-0 z-[3] cursor-pointer bg-transparent"
                           />
@@ -226,11 +249,9 @@ export default function Reels() {
                             type="button"
                             aria-label={soundOn ? "Mute reel" : "Unmute reel"}
                             aria-pressed={soundOn}
-                            onFocus={engage}
                             onClick={(e) => {
                               const v = e.currentTarget.parentElement?.querySelector("video");
                               if (!v) return;
-                              engage();
                               const next = !soundOn;
                               v.muted = !next;
                               if (next && v.paused) {
@@ -240,6 +261,7 @@ export default function Reels() {
                                   setSoundOn(false);
                                   void v.play();
                                 });
+                                setPaused(false);
                               }
                               setSoundOn(next);
                             }}
@@ -288,19 +310,20 @@ export default function Reels() {
               →
             </button>
 
-            {/* counter + auto-advance progress */}
+            {/* counter + reel progress (video-clock driven, see onTimeUpdate) */}
             <div className="absolute inset-x-0 bottom-0 z-30 mx-auto flex w-[min(310px,74vw)] flex-col items-center gap-3">
               <div className="flex w-full items-center gap-4">
                 <span className="font-[family-name:var(--font-mono)] text-[0.62rem] tracking-[0.28em] text-[var(--color-gold)]">
                   {String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
                 </span>
                 <div className="h-px flex-1 overflow-hidden bg-[var(--color-line)]">
-                  <motion.div
-                    key={`${idx}-${engaged}`}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: engaged || reduced ? 0 : AUTO_ADVANCE_MS / 1000, ease: "linear" }}
+                  {/* remounts per slide so it always starts empty; the
+                      transform is written directly from onTimeUpdate */}
+                  <div
+                    key={idx}
+                    ref={progressRef}
                     className="h-full origin-left bg-[var(--color-gold)]"
+                    style={{ transform: "scaleX(0)" }}
                   />
                 </div>
               </div>
