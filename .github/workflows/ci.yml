@@ -1,0 +1,28 @@
+name: CI
+
+# Pre-merge gate only — deployment is NOT triggered from Actions.
+# Amplify's GitHub integration deploys merges to `main` (production) and
+# branch pushes (preview); see docs/04-DEPLOYMENT.md.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, lint & typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      # next build runs lint + typecheck + the static export in one gate
+      - run: npm run build
