@@ -11,6 +11,8 @@ const slides = [
   { src: "/images/gallery/gym-04-hero.webp", alt: "Group training studio at Infinity Fitness Club" },
   { src: "/images/gallery/gym-10-hero.webp", alt: "Functional training sled track at Infinity Fitness Club" },
   { src: "/images/gallery/gym-02-hero.webp", alt: "Free weights area at Infinity Fitness Club" },
+  { src: "/images/gallery/gym-12-hero.webp", alt: "Infinity Fitness Club training floor with free weights and machine stations" },
+  { src: "/images/gallery/gym-13-hero.webp", alt: "Infinity Fitness Club reception and entrance with member turnstiles" },
 ];
 
 export default function Hero() {

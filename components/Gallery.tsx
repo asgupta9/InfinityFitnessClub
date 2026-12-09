@@ -6,7 +6,7 @@ import Reveal from "./Reveal";
 import { IconPlus } from "./Icons";
 
 // gym-07 / gym-08 (washroom shots) intentionally excluded per owner
-const galleryNums = ["01", "02", "03", "04", "05", "06", "09", "10", "11"];
+const galleryNums = ["01", "02", "03", "04", "05", "06", "09", "10", "11", "12", "13"];
 
 const photos = galleryNums.map((n, i) => ({
   thumb: `/images/gallery/gym-${n}-thumb.webp`,
