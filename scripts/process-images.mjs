@@ -5,7 +5,7 @@
  * - Founder portrait -> optimized WebP
  */
 import sharp from "sharp";
-import { mkdir, readdir } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -80,11 +80,26 @@ async function deWhite(src, dest, { width = 1024, hi = 244, featherLo = 190 } = 
 }
 
 // 1) Gallery: hero 2560w, grid 1440w, thumb 800w (WebP)
-const galleryFiles = (await readdir(GALLERY_SRC))
-  .filter((f) => /\.(jpe?g|png)$/i.test(f) && !/\(1\)/.test(f))
-  .sort();
+// Source order is PINNED: gym-NN numbers are referenced across the site
+// (gallery exclusions, hero slides, feature cards), so a directory listing
+// must never renumber them. Append new shots at the end.
+const galleryShots = [
+  "DSC07376-HDR.jpg.jpeg", // gym-01
+  "DSC07382-HDR.jpg.jpeg", // gym-02
+  "DSC07390-HDR.jpg.jpeg", // gym-03
+  "DSC07391-HDR.jpg.jpeg", // gym-04
+  "DSC07394-HDR.jpg.jpeg", // gym-05
+  "DSC07397-HDR.jpg.jpeg", // gym-06
+  "DSC07400-HDR.jpg.jpeg", // gym-07 — washroom shot, kept off the site per owner
+  "DSC07406-HDR.jpg.jpeg", // gym-08 — washroom shot, kept off the site per owner
+  "DSC07415-HDR.jpg.jpeg", // gym-09
+  "DSC07418-HDR.jpg.jpeg", // gym-10
+  "DSC07424-HDR.jpg.jpeg", // gym-11
+  "DSC07379-HDR.jpg.jpeg", // gym-12 — added 2026-12-09
+  "DSC07414-HDR.jpg.jpeg", // gym-13 — added 2026-12-09
+];
 let idx = 0;
-for (const file of galleryFiles) {
+for (const file of galleryShots) {
   idx += 1;
   const base = `gallery/gym-${String(idx).padStart(2, "0")}`;
   const src = sharp(path.join(GALLERY_SRC, file)).rotate(); // honor EXIF

@@ -86,17 +86,17 @@ export default function Navbar() {
       }`}
     >
       <div className="relative z-50 mx-auto flex max-w-[1280px] items-center justify-between px-[var(--gutter,20px)] md:px-10">
-        <a href="#home" className="flex items-center gap-3" aria-label="Infinity Fitness Club — home">
+        <a href="#home" className="flex items-center gap-2.5 sm:gap-3" aria-label="Infinity Fitness Club — home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/brand/logo-gold-sm.png"
             alt=""
             width={44}
             height={44}
-            className="h-11 w-11 object-contain transition-transform duration-500 hover:rotate-[8deg]"
+            className="h-9 w-9 object-contain transition-transform duration-500 hover:rotate-[8deg] sm:h-11 sm:w-11"
           />
           <span className="leading-tight">
-            <span className="block font-[family-name:var(--font-display)] text-[0.95rem] tracking-[0.12em] text-[var(--color-bone)] sm:text-[1.05rem]">
+            <span className="block font-[family-name:var(--font-display)] text-[0.82rem] tracking-[0.12em] text-[var(--color-bone)] sm:text-[1.05rem]">
               INFINITY FITNESS CLUB
             </span>
             <span className="block font-[family-name:var(--font-mono)] text-[0.52rem] tracking-[0.36em] text-[var(--color-gold)] sm:text-[0.58rem] sm:tracking-[0.42em]">
@@ -156,17 +156,20 @@ export default function Navbar() {
         ref={panelRef}
         aria-hidden={!open}
         inert={!open}
-        className={`fixed inset-0 top-0 z-40 bg-[rgba(10,9,8,0.97)] backdrop-blur-xl transition-all duration-500 lg:hidden ${
+        className={`fixed inset-0 top-0 z-40 overflow-y-auto bg-[rgba(10,9,8,0.97)] backdrop-blur-xl transition-all duration-500 lg:hidden ${
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <div className="flex h-full flex-col items-center justify-center gap-7">
+        {/* pt clears the fixed header row so the first item never collides
+            with the logo/wordmark; min-h-full keeps the list centered when it
+            fits and lets the panel scroll when it doesn't */}
+        <div className="flex min-h-full flex-col items-center justify-center gap-5 pb-12 pt-[108px] sm:gap-7">
           {nav.map((item, i) => (
             <a
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
-              className="font-[family-name:var(--font-display)] text-4xl text-[var(--color-bone)] transition-colors hover:text-[var(--color-gold)]"
+              className="font-[family-name:var(--font-display)] text-2xl text-[var(--color-bone)] transition-colors hover:text-[var(--color-gold)] sm:text-3xl"
               style={{ transitionDelay: `${i * 40}ms` }}
             >
               {item.label}
