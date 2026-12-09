@@ -92,9 +92,9 @@ export const facilities = [
     title: "Strength Floor",
     tag: "Train",
     body: "State-of-the-art free weights and machines for serious, progressive strength work.",
-    img: "/images/gallery/gym-10.webp",
+    img: "/images/gallery/gym-12.webp",
     pos: "object-center",
-    alt: "Machine stations and the numbered training lane on the strength floor at Infinity Fitness Club",
+    alt: "Free weights, benches and machine stations on the strength floor at Infinity Fitness Club",
   },
   {
     title: "Cardio Zone",
