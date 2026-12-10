@@ -6,16 +6,20 @@ import Reveal from "./Reveal";
 import { IconPlus } from "./Icons";
 
 // gym-07 / gym-08 (washroom shots) intentionally excluded per owner
+// gym-04 / gym-05 (studio shots) off the wall per owner 2026-12-10 — gym-04
+// still runs in the hero slideshow and the Group Studio facility card
 // gym-13 (reception) leads the wall per owner 2026-12-09
-const galleryNums = ["13", "01", "02", "03", "04", "05", "06", "09", "10", "11", "12"];
+const galleryNums = ["13", "01", "02", "03", "06", "09", "10", "11", "12", "14", "15", "16"];
+
+// editorial rhythm: two feature tiles for a curated wall feel
+const featureNums = new Set(["13", "14"]);
 
 const photos = galleryNums.map((n, i) => ({
   thumb: `/images/gallery/gym-${n}-thumb.webp`,
   full: `/images/gallery/gym-${n}-hero.webp`,
   alt: `Infinity Fitness Club — facility view ${i + 1}`,
-  // editorial rhythm: vary card spans for a curated wall feel
-  span: i === 0 || i === 5 ? "sm:col-span-2 sm:row-span-2" : "",
-  ratio: i === 0 || i === 5 ? "aspect-square sm:aspect-auto sm:h-full" : "aspect-[4/3]",
+  span: featureNums.has(n) ? "sm:col-span-2 sm:row-span-2" : "",
+  ratio: featureNums.has(n) ? "aspect-square sm:aspect-auto sm:h-full" : "aspect-[4/3]",
 }));
 
 export default function Gallery() {

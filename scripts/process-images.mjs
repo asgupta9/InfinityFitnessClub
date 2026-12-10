@@ -87,8 +87,8 @@ const galleryShots = [
   "DSC07376-HDR.jpg.jpeg", // gym-01
   "DSC07382-HDR.jpg.jpeg", // gym-02
   "DSC07390-HDR.jpg.jpeg", // gym-03
-  "DSC07391-HDR.jpg.jpeg", // gym-04
-  "DSC07394-HDR.jpg.jpeg", // gym-05
+  "DSC07391-HDR.jpg.jpeg", // gym-04 — off the gallery wall per owner 2026-12-10 (still hero + Group Studio card)
+  "DSC07394-HDR.jpg.jpeg", // gym-05 — off the gallery wall per owner 2026-12-10
   "DSC07397-HDR.jpg.jpeg", // gym-06
   "DSC07400-HDR.jpg.jpeg", // gym-07 — washroom shot, kept off the site per owner
   "DSC07406-HDR.jpg.jpeg", // gym-08 — washroom shot, kept off the site per owner
@@ -97,6 +97,9 @@ const galleryShots = [
   "DSC07424-HDR.jpg.jpeg", // gym-11
   "DSC07379-HDR.jpg.jpeg", // gym-12 — added 2026-12-09
   "DSC07414-HDR.jpg.jpeg", // gym-13 — added 2026-12-09
+  "IMG_0370.JPG.jpeg", // gym-14 — added 2026-12-10
+  "IMG_0371.JPG.jpeg", // gym-15 — added 2026-12-10
+  "IMG_0372.JPG.jpeg", // gym-16 — added 2026-12-10
 ];
 let idx = 0;
 for (const file of galleryShots) {
